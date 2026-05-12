@@ -1,3 +1,4 @@
+# SQLite is single-file and single-user. If we ever add multi-node runs, swap this for Postgres.
 import json
 import sqlite3
 from datetime import datetime, timezone
@@ -5,6 +6,7 @@ from datetime import datetime, timezone
 
 def init_db(path: str = "eval_guard.db") -> sqlite3.Connection:
     conn = sqlite3.connect(path)
+    # Metadata is JSON-in-TEXT because SQLite has no native dict column.
     conn.execute("""
         CREATE TABLE IF NOT EXISTS results (
             id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -20,6 +22,7 @@ def init_db(path: str = "eval_guard.db") -> sqlite3.Connection:
     return conn
 
 
+# UTC isoformat so dashboards don't guess the timezone.
 def write_result(
     conn: sqlite3.Connection,
     model: str,
@@ -50,6 +53,7 @@ def read_results(
     model: str | None = None,
     benchmark: str | None = None,
 ) -> list[dict]:
+    # Building the WHERE clause manually avoids an ORM dependency.
     query = "SELECT id, model, benchmark, score, latency_ms, metadata, run_at FROM results WHERE 1=1"
     params: list[str] = []
     if model:

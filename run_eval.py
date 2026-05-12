@@ -1,3 +1,5 @@
+# CLI entry point. BENCHMARKS is a manual registry — if you add a new benchmark
+# file, import it here and add it to the dict.
 import click
 
 from eval_guard.ollama_client import OllamaClient
@@ -17,6 +19,7 @@ BENCHMARKS = {
 @click.option("--model", default="llama3.1:8b", help="Ollama model name")
 @click.option(
     "--benchmark",
+    # Must match keys in BENCHMARKS; Click validates early so the user gets a clean error.
     default="factuality",
     type=click.Choice(
         ["factuality", "consistency", "context_adherence", "latency", "all"],
@@ -29,6 +32,7 @@ def main(model: str, benchmark: str, db: str):
     client = OllamaClient()
     conn = init_db(db)
 
+    # Keep this list in sync with the BENCHMARKS dict above.
     if benchmark == "all":
         names = ["factuality", "consistency", "context_adherence", "latency"]
     else:
