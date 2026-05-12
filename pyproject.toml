@@ -9,6 +9,8 @@ requires-python = ">=3.12"
 dependencies = [
     "requests",
     "click",
+    "streamlit",
+    "pandas",
 ]
 
 [tool.setuptools.packages.find]

@@ -1,5 +1,6 @@
 pyproject.toml
 src/eval_guard/__init__.py
+src/eval_guard/dashboard.py
 src/eval_guard/ollama_client.py
 src/eval_guard/results_db.py
 src/eval_guard.egg-info/PKG-INFO
@@ -8,4 +9,7 @@ src/eval_guard.egg-info/dependency_links.txt
 src/eval_guard.egg-info/requires.txt
 src/eval_guard.egg-info/top_level.txt
 src/eval_guard/benchmarks/__init__.py
+src/eval_guard/benchmarks/consistency.py
+src/eval_guard/benchmarks/context_adherence.py
 src/eval_guard/benchmarks/factuality.py
+src/eval_guard/benchmarks/latency.py
