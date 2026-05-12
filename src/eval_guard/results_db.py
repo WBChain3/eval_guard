@@ -1,0 +1,74 @@
+import json
+import sqlite3
+from datetime import datetime, timezone
+
+
+def init_db(path: str = "eval_guard.db") -> sqlite3.Connection:
+    conn = sqlite3.connect(path)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS results (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            model       TEXT NOT NULL,
+            benchmark   TEXT NOT NULL,
+            score       REAL NOT NULL,
+            latency_ms  REAL,
+            metadata    TEXT,
+            run_at      TEXT NOT NULL
+        )
+    """)
+    conn.commit()
+    return conn
+
+
+def write_result(
+    conn: sqlite3.Connection,
+    model: str,
+    benchmark: str,
+    score: float,
+    latency_ms: float | None,
+    metadata: dict | None = None,
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO results (model, benchmark, score, latency_ms, metadata, run_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (
+            model,
+            benchmark,
+            score,
+            latency_ms,
+            json.dumps(metadata) if metadata else None,
+            datetime.now(timezone.utc).isoformat(),
+        ),
+    )
+    conn.commit()
+
+
+def read_results(
+    conn: sqlite3.Connection,
+    model: str | None = None,
+    benchmark: str | None = None,
+) -> list[dict]:
+    query = "SELECT id, model, benchmark, score, latency_ms, metadata, run_at FROM results WHERE 1=1"
+    params: list[str] = []
+    if model:
+        query += " AND model = ?"
+        params.append(model)
+    if benchmark:
+        query += " AND benchmark = ?"
+        params.append(benchmark)
+    query += " ORDER BY run_at DESC"
+    rows = conn.execute(query, params).fetchall()
+    return [
+        {
+            "id": row[0],
+            "model": row[1],
+            "benchmark": row[2],
+            "score": row[3],
+            "latency_ms": row[4],
+            "metadata": json.loads(row[5]) if row[5] else None,
+            "run_at": row[6],
+        }
+        for row in rows
+    ]
