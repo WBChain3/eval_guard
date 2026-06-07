@@ -11,6 +11,7 @@ dependencies = [
     "click",
     "streamlit",
     "pandas",
+    "pytest",
 ]
 
 [tool.setuptools.packages.find]
