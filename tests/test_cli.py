@@ -16,10 +16,10 @@ def _fake_module(score: float):
 def test_cli_pass_without_fail_below(monkeypatch):
     """Default mode: low scores are reported but the CLI exits 0."""
     runner = CliRunner()
-    # Patch BENCHMARKS to a single fake benchmark with a failing score.
+    # Patch runner's BENCHMARKS to a single fake benchmark with a failing score.
     fake_mod = _fake_module(0.1)
-    monkeypatch.setattr("eval_guard.cli.BENCHMARKS", {"factuality": fake_mod})
-    monkeypatch.setattr("eval_guard.cli.THRESHOLDS", {"factuality": 0.8})
+    monkeypatch.setattr("eval_guard.runner.BENCHMARKS", {"factuality": fake_mod})
+    monkeypatch.setattr("eval_guard.runner.THRESHOLDS", {"factuality": 0.8})
     result = runner.invoke(main, ["--benchmark", "factuality", "--db", ":memory:"])
     assert result.exit_code == 0
     assert "score=0.1" in result.output
@@ -29,8 +29,8 @@ def test_cli_fail_below_threshold(monkeypatch):
     """With --fail-below, a score under threshold exits non-zero."""
     runner = CliRunner()
     fake_mod = _fake_module(0.1)
-    monkeypatch.setattr("eval_guard.cli.BENCHMARKS", {"factuality": fake_mod})
-    monkeypatch.setattr("eval_guard.cli.THRESHOLDS", {"factuality": 0.8})
+    monkeypatch.setattr("eval_guard.runner.BENCHMARKS", {"factuality": fake_mod})
+    monkeypatch.setattr("eval_guard.runner.THRESHOLDS", {"factuality": 0.8})
     result = runner.invoke(main, [
         "--benchmark", "factuality",
         "--db", ":memory:",
@@ -45,8 +45,8 @@ def test_cli_fail_below_all_pass(monkeypatch):
     """With --fail-below, scores above threshold exit 0."""
     runner = CliRunner()
     fake_mod = _fake_module(1.0)
-    monkeypatch.setattr("eval_guard.cli.BENCHMARKS", {"factuality": fake_mod})
-    monkeypatch.setattr("eval_guard.cli.THRESHOLDS", {"factuality": 0.8})
+    monkeypatch.setattr("eval_guard.runner.BENCHMARKS", {"factuality": fake_mod})
+    monkeypatch.setattr("eval_guard.runner.THRESHOLDS", {"factuality": 0.8})
     result = runner.invoke(main, [
         "--benchmark", "factuality",
         "--db", ":memory:",

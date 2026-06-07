@@ -82,3 +82,36 @@ def read_results(
         }
         for row in rows
     ]
+
+
+def get_trend(
+    conn: sqlite3.Connection,
+    benchmark: str,
+    model: str,
+    n: int = 10,
+) -> list[dict]:
+    """Return the *n* most recent scores for a given benchmark and model.
+
+    Results are ordered newest-first so the caller can easily compare the
+    latest run against earlier ones.
+
+    Args:
+        conn: Active SQLite connection.
+        benchmark: Benchmark key (e.g. ``"factuality"``).
+        model: Model tag (e.g. ``"llama3.1:8b"``).
+        n: Maximum number of rows to return.
+
+    Returns:
+        List of dicts with keys ``run_at`` and ``score``.
+    """
+    rows = conn.execute(
+        """
+        SELECT run_at, score
+        FROM results
+        WHERE benchmark = ? AND model = ?
+        ORDER BY run_at DESC
+        LIMIT ?
+        """,
+        (benchmark, model, n),
+    ).fetchall()
+    return [{"run_at": row[0], "score": row[1]} for row in rows]

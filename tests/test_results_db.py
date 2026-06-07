@@ -1,6 +1,6 @@
 
 
-from eval_guard.results_db import init_db, read_results, write_result
+from eval_guard.results_db import get_trend, init_db, read_results, write_result
 
 
 def test_init_db_creates_schema(tmp_path):
@@ -84,4 +84,40 @@ def test_order_desc_by_run_at(tmp_path):
     rows = read_results(conn)
     assert rows[0]["score"] == 0.5
     assert rows[1]["score"] == 1.0
+    conn.close()
+
+
+def test_get_trend_returns_recent_scores(tmp_path):
+    """get_trend returns the n most recent scores for a benchmark/model pair."""
+    db_path = tmp_path / "test.db"
+    conn = init_db(str(db_path))
+    write_result(conn, "model-x", "factuality", 0.9, 100.0)
+    write_result(conn, "model-x", "factuality", 0.8, 110.0)
+    write_result(conn, "model-x", "factuality", 0.7, 120.0)
+    trend = get_trend(conn, "factuality", "model-x", n=2)
+    assert len(trend) == 2
+    assert trend[0]["score"] == 0.7
+    assert trend[1]["score"] == 0.8
+    conn.close()
+
+
+def test_get_trend_filters_by_benchmark_and_model(tmp_path):
+    """get_trend ignores rows for different benchmarks or models."""
+    db_path = tmp_path / "test.db"
+    conn = init_db(str(db_path))
+    write_result(conn, "model-a", "factuality", 1.0, 100.0)
+    write_result(conn, "model-a", "latency", 0.5, 50.0)
+    write_result(conn, "model-b", "factuality", 0.6, 80.0)
+    trend = get_trend(conn, "factuality", "model-a", n=5)
+    assert len(trend) == 1
+    assert trend[0]["score"] == 1.0
+    conn.close()
+
+
+def test_get_trend_empty_db(tmp_path):
+    """get_trend on an empty table returns an empty list."""
+    db_path = tmp_path / "test.db"
+    conn = init_db(str(db_path))
+    trend = get_trend(conn, "factuality", "model-x", n=5)
+    assert trend == []
     conn.close()
