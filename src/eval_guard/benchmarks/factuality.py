@@ -11,6 +11,7 @@ def _question_bank():
 
 
 def run(client, model: str) -> dict:
+    """Run the factuality benchmark and return score, latency, and metadata."""
     per_question = []
     passed = 0
     start = time.perf_counter()

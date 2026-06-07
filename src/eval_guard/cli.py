@@ -2,10 +2,9 @@
 # file, import it here and add it to the dict.
 import click
 
+from eval_guard.benchmarks import consistency, context_adherence, factuality, latency
 from eval_guard.ollama_client import OllamaClient
 from eval_guard.results_db import init_db, write_result
-from eval_guard.benchmarks import factuality, consistency, context_adherence, latency
-
 
 BENCHMARKS = {
     "factuality": factuality,
@@ -44,6 +43,7 @@ THRESHOLDS = {
     help="Exit non-zero if any benchmark score falls below the README threshold.",
 )
 def main(model: str, benchmark: str, db: str, fail_below: bool):
+    """Run benchmarks, store results, and optionally fail on low scores."""
     client = OllamaClient()
     conn = init_db(db)
 

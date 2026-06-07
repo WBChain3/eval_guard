@@ -10,7 +10,6 @@ from typing import Any
 
 import yaml
 
-
 _CONFIG_CACHE: dict[str, Any] | None = None
 
 
@@ -24,6 +23,6 @@ def load_config(force_reload: bool = False) -> dict[str, Any]:
         return _CONFIG_CACHE
 
     path = Path(__file__).with_name("config.yaml")
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         _CONFIG_CACHE = yaml.safe_load(f)
     return _CONFIG_CACHE

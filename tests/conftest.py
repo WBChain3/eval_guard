@@ -11,10 +11,12 @@ class FakeOllamaClient:
     """Minimal fake that returns deterministic responses based on prompt content."""
 
     def __init__(self, response_map: dict[str, str] | None = None):
+        """Build a fake client with an optional substring->response map."""
         # Map from lowercase prompt substring -> response text.
         self._response_map = response_map or {}
 
     def generate(self, model: str, prompt: str) -> dict[str, Any]:
+        """Return a deterministic response matching the prompt."""
         prompt_lower = prompt.lower()
         for key, response in self._response_map.items():
             if key in prompt_lower:
@@ -23,6 +25,7 @@ class FakeOllamaClient:
         return {"response": f"Echo: {prompt}", "eval_count": 10, "total_duration": 200_000_000}
 
     def list_models(self) -> list[str]:
+        """Return a fixed list of model names."""
         return ["llama3.1:8b", "phi4"]
 
 

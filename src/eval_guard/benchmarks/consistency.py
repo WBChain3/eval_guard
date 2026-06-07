@@ -1,5 +1,4 @@
-"""
-consistency.py — Measures how consistently a model answers semantically equivalent questions.
+"""consistency.py — Measures how consistently a model answers semantically equivalent questions.
 
 sentence-transformers failed to install on Python 3.12.4 (pip install timed out).
 Fallback: difflib.SequenceMatcher ratio for string similarity.
@@ -24,8 +23,7 @@ def _similarity(a: str, b: str) -> float:
 
 
 def run(client, model: str) -> dict:
-    """
-    Run the consistency benchmark.
+    """Run the consistency benchmark.
 
     For each question group, generate responses for all 5 rephrasings.
     Compute pairwise SequenceMatcher similarity across all (5 choose 2) = 10 pairs.

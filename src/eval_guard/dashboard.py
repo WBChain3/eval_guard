@@ -1,6 +1,4 @@
-"""
-dashboard.py — Streamlit dashboard that visualizes benchmark results from the
-eval_guard SQLite database.
+"""Streamlit dashboard that visualizes benchmark results from the SQLite database.
 
 Chart descriptions are written in plain English rather than technical terms so
 that non-technical stakeholders (product managers, QA reviewers, deployment
@@ -10,7 +8,6 @@ No write operations are performed — the dashboard is read-only.
 No auto-refresh or live polling — the user reloads the page to see new data.
 """
 
-import sqlite3
 
 import pandas as pd
 import streamlit as st

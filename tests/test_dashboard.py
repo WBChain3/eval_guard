@@ -1,7 +1,5 @@
-import sqlite3
 
 import pandas as pd
-import pytest
 
 from eval_guard.dashboard import load_data
 from eval_guard.results_db import init_db, write_result

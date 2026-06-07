@@ -1,6 +1,4 @@
-import sqlite3
 
-import pytest
 
 from eval_guard.results_db import init_db, read_results, write_result
 

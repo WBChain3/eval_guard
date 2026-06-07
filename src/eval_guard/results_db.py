@@ -1,10 +1,11 @@
 # SQLite is single-file and single-user. If we ever add multi-node runs, swap this for Postgres.
 import json
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 def init_db(path: str = "eval_guard.db") -> sqlite3.Connection:
+    """Create the results table if it doesn't exist and return the connection."""
     conn = sqlite3.connect(path)
     # Metadata is JSON-in-TEXT because SQLite has no native dict column.
     conn.execute("""
@@ -31,6 +32,7 @@ def write_result(
     latency_ms: float | None,
     metadata: dict | None = None,
 ) -> None:
+    """Insert a single benchmark result row."""
     conn.execute(
         """
         INSERT INTO results (model, benchmark, score, latency_ms, metadata, run_at)
@@ -42,7 +44,7 @@ def write_result(
             score,
             latency_ms,
             json.dumps(metadata) if metadata else None,
-            datetime.now(timezone.utc).isoformat(),
+            datetime.now(UTC).isoformat(),
         ),
     )
     conn.commit()
@@ -53,8 +55,12 @@ def read_results(
     model: str | None = None,
     benchmark: str | None = None,
 ) -> list[dict]:
+    """Query results, optionally filtered by model and/or benchmark."""
     # Building the WHERE clause manually avoids an ORM dependency.
-    query = "SELECT id, model, benchmark, score, latency_ms, metadata, run_at FROM results WHERE 1=1"
+    query = (
+        "SELECT id, model, benchmark, score, latency_ms, metadata, run_at "
+        "FROM results WHERE 1=1"
+    )
     params: list[str] = []
     if model:
         query += " AND model = ?"

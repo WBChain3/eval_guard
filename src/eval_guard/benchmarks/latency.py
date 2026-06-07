@@ -1,5 +1,4 @@
-"""
-latency.py — Measures response speed and GPU memory usage.
+"""latency.py — Measures response speed and GPU memory usage.
 
 These are infrastructure health metrics, not quality metrics.
 - score = tokens per second, normalized against a baseline of 50 TPS
@@ -51,8 +50,7 @@ def _get_gpu_memory_mb() -> int | None:
 
 
 def run(client, model: str) -> dict:
-    """
-    Run the latency benchmark.
+    """Run the latency benchmark.
 
     Sends a single short prompt. Extracts eval_count and total_duration from
     the Ollama response to compute tokens per second and approximate time to
