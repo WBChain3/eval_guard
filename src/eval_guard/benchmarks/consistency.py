@@ -1,34 +1,43 @@
-"""consistency.py — Measures how consistently a model answers semantically equivalent questions.
+"""Consistency benchmark using semantic embedding similarity.
 
-sentence-transformers failed to install on Python 3.12.4 (pip install timed out).
-Fallback: difflib.SequenceMatcher ratio for string similarity.
-This is a weaker signal than semantic embedding similarity but avoids an extra
-100+ MB dependency. Upgrade path: if sentence-transformers becomes available,
-swap SequenceMatcher for cosine similarity between MiniLM embeddings.
+Each question group contains several rephrasings of the same question.
+The model is prompted with each rephrasing, and the responses are converted
+to embedding vectors via Ollama's ``/api/embeddings`` endpoint.
+Pairwise cosine similarity across all response embeddings measures how
+semantically consistent the answers are.
 """
 
+import math
 import time
-from difflib import SequenceMatcher
 
 from eval_guard.config import load_config
 
 
 def _question_groups():
+    """Load consistency question groups from config."""
     return load_config()["consistency"]["groups"]
 
 
-def _similarity(a: str, b: str) -> float:
-    """String similarity via SequenceMatcher (0.0–1.0)."""
-    return SequenceMatcher(None, a.lower(), b.lower()).ratio()
+def _cosine_similarity(a: list[float], b: list[float]) -> float:
+    """Cosine similarity between two embedding vectors (0.0-1.0)."""
+    dot = sum(x * y for x, y in zip(a, b))
+    norm_a = math.sqrt(sum(x * x for x in a))
+    norm_b = math.sqrt(sum(x * x for x in b))
+    if norm_a == 0 or norm_b == 0:
+        return 0.0
+    # Clip to [0.0, 1.0] because in practice same-model embeddings
+    # for natural text should not produce negative cosine similarity.
+    return max(0.0, min(1.0, dot / (norm_a * norm_b)))
 
 
 def run(client, model: str) -> dict:
     """Run the consistency benchmark.
 
-    For each question group, generate responses for all 5 rephrasings.
-    Compute pairwise SequenceMatcher similarity across all (5 choose 2) = 10 pairs.
+    For each question group, generate responses for all rephrasings.
+    Embed each response via the client's ``embed()`` method.
+    Compute pairwise cosine similarity across all (n choose 2) pairs.
     Score for the group = mean pairwise similarity.
-    Overall score = mean across all 5 groups.
+    Overall score = mean across all groups.
     """
     start = time.perf_counter()
     per_question = []
@@ -37,14 +46,17 @@ def run(client, model: str) -> dict:
         responses = []
         for q in group["rephrasings"]:
             resp = client.generate(model, q)
-            responses.append((resp.get("response", "") or "").lower())
+            responses.append(resp.get("response", "") or "")
 
-        # Pairwise similarity for all (5 choose 2) pairs
+        # Embed each response
+        embeddings = [client.embed(model, r) for r in responses]
+
+        # Pairwise similarity for all (n choose 2) pairs
         pairs = 0
         total_sim = 0.0
-        for i in range(len(responses)):
-            for j in range(i + 1, len(responses)):
-                total_sim += _similarity(responses[i], responses[j])
+        for i in range(len(embeddings)):
+            for j in range(i + 1, len(embeddings)):
+                total_sim += _cosine_similarity(embeddings[i], embeddings[j])
                 pairs += 1
 
         mean_sim = total_sim / pairs if pairs > 0 else 0.0

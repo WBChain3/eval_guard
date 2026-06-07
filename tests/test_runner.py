@@ -30,12 +30,23 @@ class FakeOllamaClient:
         if "colour" in text or "color" in text or "hue" in text:
             return {"response": "blue"}
 
-        # Context adherence — admit ignorance
+        # Context adherence - admit ignorance
         if "mystery document" in text or "context" in text:
             return {"response": "i don't know"}
 
-        # Latency — any non-empty response works
+        # Latency - any non-empty response works
         return {"response": "ok", "eval_count": 100, "total_duration": 1e9}
+
+    def embed(self, model: str, text: str) -> list[float]:
+        """Return a deterministic embedding vector based on text content."""
+        import hashlib, math
+
+        h = hashlib.sha256(text.encode()).digest()
+        vec = [float((h[i] + h[i + 4]) % 256) / 128.0 - 1.0 for i in range(4)]
+        norm = math.sqrt(sum(v * v for v in vec))
+        if norm == 0:
+            return [0.0] * len(vec)
+        return [v / norm for v in vec]
 
 
 def test_run_benchmark_factuality():

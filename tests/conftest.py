@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import math
 import pytest
 
 
@@ -24,9 +25,24 @@ class FakeOllamaClient:
         # Default fallback: echo the prompt back.
         return {"response": f"Echo: {prompt}", "eval_count": 10, "total_duration": 200_000_000}
 
-    def list_models(self) -> list[str]:
-        """Return a fixed list of model names."""
-        return ["llama3.1:8b", "phi4"]
+    def embed(self, model: str, text: str) -> list[float]:
+        """Return a deterministic embedding vector based on text content.
+
+        Identical text yields identical vectors (cosine similarity = 1.0).
+        Different texts yield orthogonal-like vectors so cosine similarity
+        drops below 1.0.
+        """
+        # Simple hash-to-vector for deterministic test behaviour.
+        import hashlib
+
+        h = hashlib.sha256(text.encode()).digest()
+        # Use the first 8 bytes to build a small float vector.
+        vec = [float((h[i] + h[i + 4]) % 256) / 128.0 - 1.0 for i in range(4)]
+        # Normalise so cosine similarity is well-defined.
+        norm = math.sqrt(sum(v * v for v in vec))
+        if norm == 0:
+            return [0.0] * len(vec)
+        return [v / norm for v in vec]
 
 
 @pytest.fixture

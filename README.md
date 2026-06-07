@@ -4,16 +4,16 @@ How do you know your AI isn't getting worse at reading your documents?
 
 ## What this is
 
-eval-guard is a lightweight Python library that runs your LLM through four regression tests and stores the scores in a local SQLite database.  Drop it into an agent loop, a research pipeline, or a CI job — the database builds a time-series picture of model quality so you can spot drift before it reaches production.
+eval-guard is a lightweight Python library that runs your LLM through four regression tests and stores the scores in a local SQLite database. Drop it into an agent loop, a research pipeline, or a CI job - the database builds a time-series picture of model quality so you can spot drift before it reaches production.
 
 You can use it as a **library** inside your own code, or run it from the **command line** when you want a quick snapshot.
 
 ## What it measures
 
-- **Factuality** — Checks whether the model gives correct factual answers to straightforward questions about geography, science, and math.
-- **Consistency** — Measures whether the model gives similar answers when the same question is asked in several different ways.
-- **Context Adherence** — Tests whether the model admits it does not know the answer when the information is not present in the provided text, rather than making something up.
-- **Latency** — Measures how fast the model generates tokens and how much GPU memory it uses.  This is an infrastructure health metric, not a quality metric.
+- **Factuality** - Checks whether the model gives correct factual answers to straightforward questions about geography, science, and math.
+- **Consistency** - Measures whether the model gives similar answers when the same question is asked in several different ways.
+- **Context Adherence** - Tests whether the model admits it does not know the answer when the information is not present in the provided text, rather than making something up.
+- **Latency** - Measures how fast the model generates tokens and how much GPU memory it uses. This is an infrastructure health metric, not a quality metric.
 
 ## Drop it into your agent loop
 
@@ -89,7 +89,7 @@ Changing a test question or adjusting a threshold requires zero code changes and
 
 ## The database is local
 
-The database file (`eval_guard.db`) is created automatically the first time you run a benchmark.  It is not included in this repository.
+The database file (`eval_guard.db`) is created automatically the first time you run a benchmark. It is not included in this repository.
 
 ## Development
 

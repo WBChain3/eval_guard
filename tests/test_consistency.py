@@ -73,8 +73,9 @@ def test_consistency_structure():
 
 
 def test_similarity_function():
-    """_similarity should return 1.0 for identical strings, 0.0 for completely different."""
-    assert consistency._similarity("hello", "hello") == 1.0
-    assert consistency._similarity("hello", "HELLO") == 1.0
-    assert consistency._similarity("abc", "xyz") == 0.0
-    assert 0.0 < consistency._similarity("hello world", "hello there") < 1.0
+    """_cosine_similarity returns 1.0 for identical vectors, 0.0 for orthogonal."""
+    assert consistency._cosine_similarity([1.0, 0.0, 0.0], [1.0, 0.0, 0.0]) == 1.0
+    assert consistency._cosine_similarity([1.0, 0.0, 0.0], [0.0, 1.0, 0.0]) == 0.0
+    # Two arbitrary vectors should yield something between 0 and 1.
+    sim = consistency._cosine_similarity([1.0, 2.0, 3.0], [3.0, 2.0, 1.0])
+    assert 0.0 < sim < 1.0

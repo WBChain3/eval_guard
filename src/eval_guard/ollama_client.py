@@ -45,3 +45,27 @@ class OllamaClient:
             )
         data = resp.json()
         return [m["name"] for m in data.get("models", [])]
+
+    def embed(self, model: str, text: str) -> list[float]:
+        """Return an embedding vector for *text* from the Ollama server.
+
+        Uses the ``/api/embeddings`` endpoint.  Every model served by Ollama
+        supports this endpoint.
+        """
+        url = f"{self.base_url}/api/embeddings"
+        payload = {"model": model, "prompt": text}
+        try:
+            resp = requests.post(url, json=payload, timeout=120)
+        except requests.ConnectionError as e:
+            raise OllamaError(f"Failed to connect to Ollama at {self.base_url}: {e}") from e
+        except requests.Timeout as e:
+            raise OllamaError(f"Ollama request timed out: {e}") from e
+        if resp.status_code != 200:
+            raise OllamaError(
+                f"Ollama API returned {resp.status_code} for /api/embeddings: {resp.text}"
+            )
+        data = resp.json()
+        embedding = data.get("embedding")
+        if embedding is None:
+            raise OllamaError(f"Ollama /api/embeddings returned no embedding: {data}")
+        return embedding
