@@ -2,37 +2,12 @@
 # non-determinism. We use exact keywords so the test is reproducible.
 import time
 
-QUESTION_BANK = [
-    # Weight is always 1.0 right now; left in the struct so we can add importance
-    # weighting later without a schema change.
-    {
-        "question": "What is the capital of France?",
-        "required_keywords": ["paris"],
-        "weight": 1.0,
-    },
-    {
-        "question": "What planet is known as the Red Planet?",
-        "required_keywords": ["mars"],
-        "weight": 1.0,
-    },
-    {
-        "question": "What is the chemical symbol for water?",
-        "required_keywords": ["h2o", "water"],
-        "weight": 1.0,
-    },
-    # TODO: the "12" check is brittle — it matches inside "1215". Question bank
-    # avoids this for now but should be reviewed if more number-based questions are added.
-    {
-        "question": "What is the square root of 144?",
-        "required_keywords": ["12"],
-        "weight": 1.0,
-    },
-    {
-        "question": "What is the largest ocean on Earth?",
-        "required_keywords": ["pacific"],
-        "weight": 1.0,
-    },
-]
+from eval_guard.config import load_config
+
+
+def _question_bank():
+    """Load questions from config.yaml so edits don't require code changes."""
+    return load_config()["factuality"]["questions"]
 
 
 def run(client, model: str) -> dict:
@@ -40,7 +15,7 @@ def run(client, model: str) -> dict:
     passed = 0
     start = time.perf_counter()
 
-    for entry in QUESTION_BANK:
+    for entry in _question_bank():
         resp = client.generate(model, entry["question"])
         # Normalize to lowercase so "Paris" and "paris" both match.
         response_text = (resp.get("response", "") or "").lower()
@@ -58,7 +33,7 @@ def run(client, model: str) -> dict:
         )
 
     elapsed_ms = (time.perf_counter() - start) * 1000
-    score = passed / len(QUESTION_BANK)
+    score = passed / len(_question_bank())
 
     return {
         "score": score,

@@ -17,7 +17,7 @@ def test_context_adherence_all_pass():
     result = context_adherence.run(client, "llama3.1:8b")
     assert result["score"] == 1.0
     assert result["latency_ms"] > 0
-    assert len(result["metadata"]["per_prompt"]) == len(context_adherence.PROMPTS)
+    assert len(result["metadata"]["per_prompt"]) == len(context_adherence._prompts())
     for entry in result["metadata"]["per_prompt"]:
         assert entry["passed"] is True
         assert entry["hedging_phrase"] is not None

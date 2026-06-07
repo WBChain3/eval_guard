@@ -8,7 +8,7 @@ def test_factuality_all_pass(fake_client):
     result = factuality.run(fake_client, "llama3.1:8b")
     assert result["score"] == 1.0
     assert result["latency_ms"] > 0
-    assert len(result["metadata"]["per_question"]) == len(factuality.QUESTION_BANK)
+    assert len(result["metadata"]["per_question"]) == len(factuality._question_bank())
     for q in result["metadata"]["per_question"]:
         assert q["passed"] is True
 

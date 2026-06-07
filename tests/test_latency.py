@@ -73,4 +73,4 @@ def test_latency_prompt_sent():
         "total_duration": 200_000_000,
     }
     latency.run(client, "llama3.1:8b")
-    client.generate.assert_called_once_with("llama3.1:8b", latency.PROMPT)
+    client.generate.assert_called_once_with("llama3.1:8b", latency._prompt())

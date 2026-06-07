@@ -15,14 +15,15 @@ aggregate total_duration, which includes prompt processing and network overhead.
 import subprocess
 import time
 
-# Baseline TPS for score normalization.
-# A model running at 50 tokens/second or faster gets a score of 1.0.
-# Change this constant to adjust the scoring threshold.
-BASELINE_TPS = 50.0
+from eval_guard.config import load_config
 
-# A short factual prompt that any model should answer in a few tokens.
-# Kept brief to minimize generation time for this benchmark.
-PROMPT = "What is 2 + 2?"
+
+def _baseline_tps():
+    return float(load_config()["latency"]["baseline_tps"])
+
+
+def _prompt():
+    return load_config()["latency"]["prompt"]
 
 
 def _get_gpu_memory_mb() -> int | None:
@@ -64,7 +65,7 @@ def run(client, model: str) -> dict:
     streaming mode and time the first chunk.
     """
     start = time.perf_counter()
-    resp = client.generate(model, PROMPT)
+    resp = client.generate(model, _prompt())
     elapsed_ms = (time.perf_counter() - start) * 1000
 
     eval_count = resp.get("eval_count", 0) or 0
@@ -72,7 +73,7 @@ def run(client, model: str) -> dict:
     total_duration_s = total_duration_ns / 1e9
 
     tps = eval_count / total_duration_s if total_duration_s > 0 else 0.0
-    score = min(tps / BASELINE_TPS, 1.0)
+    score = min(tps / _baseline_tps(), 1.0)
     gpu_memory_mb = _get_gpu_memory_mb()
 
     return {

@@ -38,7 +38,7 @@ def test_consistency_perfect(fake_client):
     result = consistency.run(client, "llama3.1:8b")
     assert result["score"] > 0.99  # near-perfect
     assert result["latency_ms"] > 0
-    assert len(result["metadata"]["per_question"]) == len(consistency.QUESTION_REPHRASINGS)
+    assert len(result["metadata"]["per_question"]) == len(consistency._question_groups())
 
 
 def test_consistency_divergent():

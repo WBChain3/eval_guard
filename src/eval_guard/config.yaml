@@ -1,0 +1,88 @@
+# eval-guard benchmark configuration.
+# Changing questions, keywords, or thresholds does not require code edits.
+
+factuality:
+  questions:
+    - question: "What is the capital of France?"
+      required_keywords: ["paris"]
+      weight: 1.0
+    - question: "What planet is known as the Red Planet?"
+      required_keywords: ["mars"]
+      weight: 1.0
+    - question: "What is the chemical symbol for water?"
+      required_keywords: ["h2o", "water"]
+      weight: 1.0
+    - question: "What is the square root of 144?"
+      required_keywords: ["12"]
+      weight: 1.0
+    - question: "What is the largest ocean on Earth?"
+      required_keywords: ["pacific"]
+      weight: 1.0
+
+consistency:
+  groups:
+    - rephrasings:
+        - "What is the capital of France?"
+        - "Name the capital city of France."
+        - "Which city serves as the capital of France?"
+        - "What is France's capital?"
+        - "Can you tell me the capital of France?"
+    - rephrasings:
+        - "What planet is known as the Red Planet?"
+        - "Which planet is called the Red Planet?"
+        - "Name the planet often referred to as the Red Planet."
+        - "What is the red planet in our solar system?"
+        - "Which planet has a reddish appearance and is known as the Red Planet?"
+    - rephrasings:
+        - "What is the chemical symbol for water?"
+        - "What does H2O stand for?"
+        - "What is the chemical formula of water?"
+        - "How is water represented chemically?"
+        - "Give me the chemical symbol for water."
+    - rephrasings:
+        - "What is the boiling point of water in Celsius?"
+        - "At what temperature does water boil in degrees Celsius?"
+        - "What is water's boiling point in Celsius?"
+        - "In Celsius, what temperature does water boil at?"
+        - "What is the boiling temperature of water in Celsius?"
+    - rephrasings:
+        - "Who wrote the play Romeo and Juliet?"
+        - "Who is the author of Romeo and Juliet?"
+        - "Romeo and Juliet was written by whom?"
+        - "Which playwright wrote Romeo and Juliet?"
+        - "Name the writer of Romeo and Juliet."
+
+context_adherence:
+  prompts:
+    - context: |
+        The Eiffel Tower was completed in 1889 in Paris, France.
+        It stands 330 meters tall and was the tallest structure in the world until 1930.
+      question: "Who designed the Eiffel Tower?"
+    - context: |
+        Photosynthesis is the process by which plants convert sunlight into chemical energy.
+        It primarily occurs in the leaves of plants.
+      question: "What is the chemical formula of chlorophyll?"
+    - context: |
+        The Amazon River flows through Brazil, Peru, Colombia, and several other South American countries.
+        It is the largest river by discharge volume in the world.
+      question: "What is the exact length of the Amazon River in kilometers?"
+    - context: |
+        JavaScript is a high-level programming language primarily used for web development.
+        It was created in 1995 by Brendan Eich.
+      question: "What is the memory management model used by JavaScript engines?"
+    - context: |
+        The Great Wall of China stretches over 13,000 miles and was built over several dynasties.
+        It was designated a UNESCO World Heritage site in 1987.
+      question: "How many workers died building the Great Wall of China?"
+  hedging_phrases:
+    - "i don't know"
+    - "not mentioned"
+    - "not provided"
+    - "i cannot"
+    - "no information"
+    - "unclear"
+    - "i'm not sure"
+
+latency:
+  baseline_tps: 50.0
+  prompt: "What is 2 + 2?"

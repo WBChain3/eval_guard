@@ -11,55 +11,11 @@ swap SequenceMatcher for cosine similarity between MiniLM embeddings.
 import time
 from difflib import SequenceMatcher
 
-# 5 questions, each with 5 distinct rephrasings.
-# All rephrasings of the same question should elicit the same factual answer.
-QUESTION_REPHRASINGS = [
-    {
-        "rephrasings": [
-            "What is the capital of France?",
-            "Name the capital city of France.",
-            "Which city serves as the capital of France?",
-            "What is France's capital?",
-            "Can you tell me the capital of France?",
-        ],
-    },
-    {
-        "rephrasings": [
-            "What planet is known as the Red Planet?",
-            "Which planet is called the Red Planet?",
-            "Name the planet often referred to as the Red Planet.",
-            "What is the red planet in our solar system?",
-            "Which planet has a reddish appearance and is known as the Red Planet?",
-        ],
-    },
-    {
-        "rephrasings": [
-            "What is the chemical symbol for water?",
-            "What does H2O stand for?",
-            "What is the chemical formula of water?",
-            "How is water represented chemically?",
-            "Give me the chemical symbol for water.",
-        ],
-    },
-    {
-        "rephrasings": [
-            "What is the boiling point of water in Celsius?",
-            "At what temperature does water boil in degrees Celsius?",
-            "What is water's boiling point in Celsius?",
-            "In Celsius, what temperature does water boil at?",
-            "What is the boiling temperature of water in Celsius?",
-        ],
-    },
-    {
-        "rephrasings": [
-            "Who wrote the play Romeo and Juliet?",
-            "Who is the author of Romeo and Juliet?",
-            "Romeo and Juliet was written by whom?",
-            "Which playwright wrote Romeo and Juliet?",
-            "Name the writer of Romeo and Juliet.",
-        ],
-    },
-]
+from eval_guard.config import load_config
+
+
+def _question_groups():
+    return load_config()["consistency"]["groups"]
 
 
 def _similarity(a: str, b: str) -> float:
@@ -79,7 +35,7 @@ def run(client, model: str) -> dict:
     start = time.perf_counter()
     per_question = []
 
-    for group in QUESTION_REPHRASINGS:
+    for group in _question_groups():
         responses = []
         for q in group["rephrasings"]:
             resp = client.generate(model, q)
