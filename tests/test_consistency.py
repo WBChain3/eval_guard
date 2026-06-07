@@ -45,11 +45,12 @@ def test_consistency_divergent():
     """If answers diverge, similarity drops below 1.0."""
     client = pytest.importorskip("tests.conftest").FakeOllamaClient(
         response_map={
+            # Put the divergent key FIRST so it wins on the exact rephrasing.
+            "can you tell me the capital": "Lyon",
             "capital of france": "Paris",
             "name the capital city": "Paris",
             "which city serves": "Paris",
             "what is france's": "Paris",
-            "tell me the capital": "Lyon",  # divergent
         }
     )
     result = consistency.run(client, "llama3.1:8b")
