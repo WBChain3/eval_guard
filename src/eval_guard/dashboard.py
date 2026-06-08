@@ -8,7 +8,6 @@ No write operations are performed — the dashboard is read-only.
 No auto-refresh or live polling — the user reloads the page to see new data.
 """
 
-
 import pandas as pd
 import streamlit as st
 

@@ -3,6 +3,7 @@
 Provides a single source of truth for questions, thresholds, and baseline
 values.  Changing the YAML does not require code edits.
 """
+
 from __future__ import annotations
 
 from pathlib import Path

@@ -43,17 +43,14 @@ def main(model: str, benchmark: str, db: str, fail_below: bool):
 
     for name, result in report["results"].items():
         click.echo(
-            f"[{name}] [{model}] score={result['score']} "
-            f"latency={result['latency_ms']:.0f}ms"
+            f"[{name}] [{model}] score={result['score']} latency={result['latency_ms']:.0f}ms"
         )
 
     if "failures" in report:
         click.echo("Threshold failures:")
         for msg in report["failures"]:
             click.echo(f"  - {msg}")
-        raise click.ClickException(
-            "One or more benchmarks fell below acceptable thresholds."
-        )
+        raise click.ClickException("One or more benchmarks fell below acceptable thresholds.")
 
 
 if __name__ == "__main__":

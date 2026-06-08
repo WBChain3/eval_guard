@@ -4,6 +4,7 @@ import requests
 
 class OllamaError(Exception):
     """Raised when the Ollama API is unreachable or returns an error."""
+
     pass
 
 
@@ -40,9 +41,7 @@ class OllamaClient:
         except requests.ConnectionError as e:
             raise OllamaError(f"Failed to connect to Ollama at {self.base_url}: {e}") from e
         if resp.status_code != 200:
-            raise OllamaError(
-                f"Ollama API returned {resp.status_code} for /api/tags: {resp.text}"
-            )
+            raise OllamaError(f"Ollama API returned {resp.status_code} for /api/tags: {resp.text}")
         data = resp.json()
         return [m["name"] for m in data.get("models", [])]
 

@@ -1,5 +1,3 @@
-
-
 from eval_guard.results_db import get_trend, init_db, read_results, write_result
 
 

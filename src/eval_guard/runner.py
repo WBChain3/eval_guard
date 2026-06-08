@@ -90,11 +90,7 @@ def run_all(
           (only present when *fail_below* is ``True`` and at least one score
           is below threshold).
     """
-    names = (
-        list(BENCHMARKS.keys())
-        if benchmarks is None or benchmarks == ["all"]
-        else benchmarks
-    )
+    names = list(BENCHMARKS.keys()) if benchmarks is None or benchmarks == ["all"] else benchmarks
 
     report: dict = {
         "model": model,
@@ -123,9 +119,7 @@ def run_all(
         if fail_below:
             threshold = THRESHOLDS.get(name)
             if threshold is not None and result["score"] < threshold:
-                failures.append(
-                    f"{name} score {result['score']} < threshold {threshold}"
-                )
+                failures.append(f"{name} score {result['score']} < threshold {threshold}")
 
     if conn:
         conn.close()

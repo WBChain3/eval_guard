@@ -96,6 +96,7 @@ The database file (`eval_guard.db`) is created automatically the first time you 
 ```
 pip install -e ".[dev]"
 pytest tests/ -v
+python smoke_test.py
 ruff check src/ tests/
 ```
 

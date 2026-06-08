@@ -58,8 +58,7 @@ def read_results(
     """Query results, optionally filtered by model and/or benchmark."""
     # Building the WHERE clause manually avoids an ORM dependency.
     query = (
-        "SELECT id, model, benchmark, score, latency_ms, metadata, run_at "
-        "FROM results WHERE 1=1"
+        "SELECT id, model, benchmark, score, latency_ms, metadata, run_at FROM results WHERE 1=1"
     )
     params: list[str] = []
     if model:

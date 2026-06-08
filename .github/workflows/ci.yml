@@ -23,6 +23,8 @@ jobs:
           pip install -e ".[dev]"
       - name: Run tests
         run: python -m pytest tests/ -v
+      - name: Smoke test
+        run: python smoke_test.py
 
   lint:
     runs-on: ubuntu-latest
