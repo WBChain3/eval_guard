@@ -39,7 +39,8 @@ class FakeOllamaClient:
 
     def embed(self, model: str, text: str) -> list[float]:
         """Return a deterministic embedding vector based on text content."""
-        import hashlib, math
+        import hashlib
+        import math
 
         h = hashlib.sha256(text.encode()).digest()
         vec = [float((h[i] + h[i + 4]) % 256) / 128.0 - 1.0 for i in range(4)]

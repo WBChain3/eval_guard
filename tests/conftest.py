@@ -2,9 +2,9 @@
 # Mock Ollama client so benchmarks run without a real server.
 from __future__ import annotations
 
+import math
 from typing import Any
 
-import math
 import pytest
 
 

@@ -62,7 +62,7 @@ Fail the process if any score is below the acceptable threshold:
 python run_eval.py --model llama3.1:8b --benchmark all --fail-below
 ```
 
-Launch the Streamlit dashboard to see results over time:
+Launch the Streamlit dashboard to see results over time, filter by model and date, refresh with one click, or download the data as CSV:
 
 ```
 streamlit run run_dashboard.py

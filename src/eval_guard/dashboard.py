@@ -84,6 +84,10 @@ def render() -> None:
     )
     st.title("eval-guard Dashboard")
 
+    # --- Sidebar actions ---
+    if st.sidebar.button("Refresh"):
+        st.rerun()
+
     df = load_data(DEFAULT_DB)
 
     if df.empty:
@@ -121,6 +125,15 @@ def render() -> None:
     if filtered.empty:
         st.warning("No data for the selected model and date range.")
         return
+
+    # --- Export ---
+    csv = filtered.to_csv(index=False).encode("utf-8")
+    st.sidebar.download_button(
+        label="Download CSV",
+        data=csv,
+        file_name=f"eval_guard_{selected_model}_{start_date}_{end_date}.csv",
+        mime="text/csv",
+    )
 
     # --- Charts ---
     benchmarks_in_data: list[str] = sorted(filtered["benchmark"].unique().tolist())
